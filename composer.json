@@ -1,0 +1,15 @@
+{
+    "name": "comleoita/wordpress_primavisioneweb_importer",
+    "description": "Plugin WordPress che importa i siti scolastici realizzati con Prima Visione Web",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5 || ^12.5"
+    },
+    "scripts": {
+        "test": "@php tests/esegui.php"
+    }
+}
