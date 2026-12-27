@@ -1,0 +1,25 @@
+# Quando si carica un'etichetta di versione (per esempio v0.1.0) crea lo zip per WordPress e lo pubblica.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crea lo zip
+        run: |
+          php strumenti/crea-zip.php
+          test -f "dist/importa-prima-visione-web-${GITHUB_REF_NAME#v}.zip"
+      - name: Pubblica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/importa-prima-visione-web-${GITHUB_REF_NAME#v}.zip" \
+            --verify-tag --title "${GITHUB_REF_NAME#v} beta" --notes-file .github/note-release.md

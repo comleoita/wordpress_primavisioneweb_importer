@@ -8,7 +8,7 @@ Quei siti non hanno un'esportazione: il plugin legge le loro pagine pubbliche e 
 
 ## Come si usa
 
-1. Crea lo zip (vedi [Per chi sviluppa](#per-chi-sviluppa)) e caricalo in **Plugin → Aggiungi nuovo → Carica plugin**.
+1. Scarica lo zip dall'[ultima versione](https://github.com/comleoita/wordpress_primavisioneweb_importer/releases/latest) e, senza aprirlo, caricalo in **Plugin → Aggiungi nuovo → Carica plugin**. Poi attivalo.
 2. Apri **Strumenti → Prima Visione Web** e scrivi l'indirizzo del vecchio sito.
 
    ![L'indirizzo del vecchio sito](docs/screenshot-1.png)
@@ -60,6 +60,8 @@ WordPress 6.2 o successivo, PHP 8.0 o successivo, MySQL o MariaDB. Finora provat
 ```sh
 php strumenti/crea-zip.php      # crea dist/importa-prima-visione-web-<versione>.zip
 ```
+
+Per pubblicare una versione basta caricare la sua etichetta, per esempio `v0.1.0`: GitHub crea lo zip e la release.
 
 Le prove usano un sito inventato e un WordPress vero, da dedicare solo a questo: **cancellano articoli, pagine e file**. Per sicurezza partono solo se il suo `wp-config.php` contiene `define( 'IPVW_SITO_DI_PROVA', true );`.
 
