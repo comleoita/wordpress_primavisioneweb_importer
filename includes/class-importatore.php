@@ -535,7 +535,8 @@ class Importatore {
 					$allegati .= self::riga_allegato( $f );
 				}
 			} else {
-				$nome   = $f['nome'] ?: ( $f['immagine'] ? 'un\'immagine' : 'un file collegato nel testo' );
+				$nome   = $f['nome'] ?: Media::nome_da( $f['url'] ) ?: 'un file collegato nel testo';
+				$nome   = $f['immagine'] ? "l'immagine $nome" : $nome;
 				$note[] = "Manca $nome: " . lcfirst( $f['nota'] ?? 'non è stato copiato.' );
 			}
 		}
@@ -860,9 +861,10 @@ class Importatore {
 		if ( '' === $dove ) {
 			return false;
 		}
+		// I dati degli altri file non contano: "avviso.pdf" non è in uso solo perché esiste "avviso-1.pdf".
 		// Senza estensione si trovano anche le copie ridotte, come foto-300x200.jpg.
 		$come = '%' . $wpdb->esc_like( preg_replace( '/(-scaled)?\.[^.]+$/', '', $dove ) ) . '%';
 		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_content LIKE %s AND post_type NOT IN ('revision', 'attachment') LIMIT 1", $come ) )
-			|| (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id <> %d AND ( ( meta_key = '_thumbnail_id' AND meta_value = %s ) OR meta_value LIKE %s ) LIMIT 1", $id, (string) $id, $come ) );
+			|| (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id <> %d AND ( ( meta_key = '_thumbnail_id' AND meta_value = %s ) OR ( meta_key NOT IN ('_wp_attached_file', '_wp_attachment_metadata') AND meta_value LIKE %s ) ) LIMIT 1", $id, (string) $id, $come ) );
 	}
 }

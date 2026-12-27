@@ -97,6 +97,10 @@ class ImportazioneTest extends TestCase {
 		$this->assertFileExists( get_attached_file( $foto ) );
 		$this->assertFalse( has_post_thumbnail( $reg ) );
 
+		// L'immagine non occupa l'indirizzo della pagina con lo stesso titolo.
+		$this->assertStringStartsWith( 'file-', get_post_field( 'post_name', $foto ) );
+		$this->assertSame( array( 'gita', 'regolamento' ), array( $gita->post_name, $reg->post_name ) );
+
 		// Collegamenti: fra pagine, a un file citato nel testo.
 		$this->assertStringContainsString( 'href="' . home_url( '/?page_id=' . $reg->ID ) . '"', $gita->post_content );
 		$this->assertStringContainsString( '/Programma.pdf">programma</a>', $gita->post_content );
@@ -119,12 +123,15 @@ class ImportazioneTest extends TestCase {
 		$this->assertStringContainsString( 'Manca Finto.pdf: il contenuto non corrisponde', $nota );
 		// Il video si riconosce dal nome: non si scarica.
 		$this->assertNotContains( SitoFinto::SITO . '/pvw2/app/default/tools.php?act=downloadFile&id=8', $this->web->richieste );
+		$this->web->pagine[ SitoFinto::SITO . '/pagine/sparita' ] = SitoFinto::pagina( '', 'Con foto', '<p>Foto <img src="https://img.example/a.png"><img src="https://img.example/b.png&amp;rs=2"></p>' );
 		$this->assertSame( 'errore', $this->voce( '/pagine/sparita' )->stato );
+		$this->copia();
+		$this->assertStringContainsString( "l'immagine a.png: nel vecchio sito non c'è più.\nManca l'immagine b.png:", $this->voce( '/pagine/sparita' )->nota );
 		$this->assertSame( 'vuota', $this->voce( '/pagine/vuota' )->stato );
 		$this->assertStringContainsString( 'Un collegamento porta ancora al vecchio sito', $this->voce( '/pagine/avviso' )->nota );
 		$titoli = array_column( Archivio::da_guardare(), 'titolo' );
 		sort( $titoli );
-		$this->assertSame( array( 'Avviso', 'Regolamento', 'Sparita', 'Vuota' ), $titoli );
+		$this->assertSame( array( 'Avviso', 'Con foto', 'Regolamento', 'Vuota' ), $titoli );
 	}
 
 	public function test_ricostruisce_la_gerarchia(): void {
@@ -226,6 +233,9 @@ class ImportazioneTest extends TestCase {
 	}
 
 	public function test_annullare_toglie_tutto_se_nessuno_ha_modificato(): void {
+		// Due file con lo stesso nome: il secondo diventa Programma-1.pdf.
+		$this->web->pagine[ SitoFinto::SITO . '/pvw2/app/default/tools.php?act=downloadFile&id=20' ] = SitoFinto::file( SitoFinto::pdf( 20 ), 'x.pdf' );
+		$this->web->pagine[ SitoFinto::SITO . '/pagine/ptof' ] = SitoFinto::pagina( '', 'PTOF', '<p>x</p>', SitoFinto::allegato( 20, 'Programma.pdf' ) );
 		$this->importa( 'publish' );
 		Importatore::annulla();
 		$this->finoInFondo();
@@ -348,6 +358,25 @@ class ImportazioneTest extends TestCase {
 			}
 		}
 		$this->assertNotContains( 'https://interno.example', $this->web->richieste );
+	}
+
+	public function test_con_il_tema_delle_scuole_le_notizie_hanno_tipologia_e_descrizione(): void {
+		$finta = ! taxonomy_exists( 'tipologia-articolo' );
+		if ( $finta ) {
+			register_taxonomy( 'tipologia-articolo', 'post' );
+		}
+		$this->web->pagine[ SitoFinto::SITO . '/pagine/avviso' ] = SitoFinto::pagina( SitoFinto::notizie(), 'Avviso', '<p>' . str_repeat( 'Perché così è più chiaro. ', 20 ) . '</p>' );
+		$this->importa();
+		$id    = $this->trova( 'Avviso' )->ID;
+		$breve = get_post_meta( $id, '_dsi_articolo_descrizione', true );
+		$this->assertSame( array( 'Notizie' ), wp_get_object_terms( $id, 'tipologia-articolo', array( 'fields' => 'names' ) ) );
+		$this->assertStringStartsWith( 'Perché così è più chiaro.', $breve );
+		$this->assertLessThanOrEqual( 160, mb_strlen( $breve ) );
+		$this->assertTrue( Archivio::intatto( $id ) );
+		$this->assertSame( '', get_post_meta( $this->trova( 'PTOF' )->ID, '_dsi_articolo_descrizione', true ) );
+		if ( $finta ) {
+			unregister_taxonomy( 'tipologia-articolo' );
+		}
 	}
 
 	public function test_la_pagina_si_mostra_in_ogni_fase(): void {

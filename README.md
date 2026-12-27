@@ -32,7 +32,7 @@ Finché l'importazione non è finita, il nuovo WordPress deve avere un indirizzo
 - **Elenca ciò che manca**: pagine vuote, file spariti, video.
 - Si può **annullare**: toglie ciò che ha copiato e tiene ciò che la scuola ha modificato.
 - I **vecchi indirizzi** portano alle pagine nuove (rinvio 301), solo se sono pubblicate. Serve che il plugin resti attivo.
-- Con il tema [Design Scuole Italia](https://github.com/italia/design-scuole-wordpress-theme) assegna alle notizie la tipologia «Notizie» e la descrizione breve.
+- Con il tema [Design Scuole Italia](https://github.com/italia/design-scuole-wordpress-theme) assegna alle notizie la tipologia «Notizie» e la descrizione breve. Attiva il tema **prima** di importare: usa per sé le pagine con certi nomi, come «Didattica» o «Offerta formativa», e se le trova già ne sostituisce l'aspetto.
 
 ## Che cosa non fa
 

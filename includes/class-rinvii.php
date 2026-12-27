@@ -16,7 +16,8 @@ class Rinvii {
 	}
 
 	public static function rinvia(): void {
-		if ( ! is_404() || ! isset( $_SERVER['REQUEST_URI'] ) ) {
+		// Un vecchio indirizzo può somigliare a quello di un file della libreria: in quel caso vale il rinvio.
+		if ( ! ( is_404() || is_attachment() ) || ! isset( $_SERVER['REQUEST_URI'] ) ) {
 			return;
 		}
 		$dove = self::per( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) );

@@ -55,6 +55,12 @@ class Media {
 		return preg_match( "/\\.($tutte)$/i", trim( $nome ), $m ) ? strtolower( $m[1] ) : '';
 	}
 
+	/** Il nome del file scritto nell'indirizzo; vuoto se l'indirizzo dice solo un numero. */
+	public static function nome_da( string $url ): string {
+		$nome = strtok( Html::utf8( rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) ), '&' ) ?: '';
+		return 'tools.php' === $nome ? '' : $nome;
+	}
+
 	public static function massimo(): int {
 		/** Peso massimo, in byte, di un file da copiare. */
 		return (int) apply_filters( 'ipvw_massimo_file', 64 * MB_IN_BYTES );
@@ -73,8 +79,7 @@ class Media {
 			return $gia;
 		}
 		$ammesse = $f['immagine'] ? self::IMMAGINI : self::IMMAGINI + self::DOCUMENTI;
-		$dal_url = strtok( rawurldecode( basename( (string) wp_parse_url( $f['url'], PHP_URL_PATH ) ) ), '&' ) ?: '';
-		$suppone = self::estensione( $f['nome'] ) ?: ( str_ends_with( $dal_url, 'tools.php' ) ? '' : self::estensione( $dal_url ) );
+		$suppone = self::estensione( $f['nome'] ) ?: self::estensione( self::nome_da( $f['url'] ) );
 		self::controlla( $suppone, $ammesse );
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -95,6 +100,8 @@ class Media {
 			$est = self::estensione( $f['nome'] ) ?: self::estensione( $r['nome'] ) ?: self::dal_contenuto( $temp );
 			self::controlla( $est, $ammesse );
 			$nome  = trim( '' !== $f['nome'] ? $f['nome'] : $r['nome'] );
+			// "Avviso+di+selezione.pdf": i nomi negli indirizzi hanno a volte un più al posto degli spazi.
+			$nome  = str_contains( $nome, ' ' ) ? $nome : str_replace( '+', ' ', $nome );
 			$senza = trim( (string) preg_replace( '/\.' . preg_quote( $est, '/' ) . '$/i', '', $nome ) );
 			// "documento.pdf.p7m": il nome interno serve a chi apre il file firmato.
 			$base  = mb_substr( $senza ?: $titolo, 0, 120 );
@@ -104,6 +111,8 @@ class Media {
 			);
 			$dati  = array(
 				'post_title'  => wp_slash( $f['immagine'] ? $titolo : $base ),
+				// Con il nome ricavato dal titolo, un'immagine occuperebbe l'indirizzo della pagina che la contiene.
+				'post_name'   => 'file-' . substr( $chiave, 0, 12 ),
 				'post_author' => $stato['autore'],
 				'meta_input'  => array(
 					Archivio::CHIAVE       => $chiave,

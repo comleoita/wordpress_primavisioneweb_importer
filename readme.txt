@@ -52,6 +52,10 @@ Il nuovo WordPress deve avere un indirizzo diverso dal vecchio sito finché l'im
 
 == Frequently Asked Questions ==
 
+= Uso il tema Design Scuole Italia: che cosa cambia? =
+
+Attiva il tema prima di importare. Il tema usa per sé le pagine con certi nomi, come «Didattica» o «Offerta formativa», e se le trova già ne sostituisce l'aspetto.
+
 = Quanto dura? =
 
 Dipende da quanti documenti ci sono. Un sito piccolo richiede qualche minuto, uno con migliaia di documenti anche ore. Lascia aperta la pagina: se la chiudi prosegue piano con le visite al sito.
